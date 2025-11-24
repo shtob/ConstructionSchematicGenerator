@@ -1,0 +1,40 @@
+name,type,density,thermal_conductivity,fire_resistance_per_mm,hatch_pattern,co2_factor,description,co2_production,co2_transport,co2_installation,co2_end_of_life,recyclability,lifespan,is_user_material
+C30/37 concrete,concrete,2400,1.8,1.0,ANSI31,0.13,Standard structural concrete C30/37,0.11,0.015,0.003,0.002,Medium,80,false
+C25/30 concrete,concrete,2350,1.8,0.9,ANSI31,0.12,Standard concrete C25/30,0.10,0.015,0.003,0.002,Medium,80,false
+C20/25 concrete,concrete,2300,1.7,0.8,ANSI31,0.11,Light structural concrete C20/25,0.095,0.012,0.002,0.001,Medium,75,false
+reinforced concrete,concrete,2500,2.0,1.2,ANSI31,0.15,Reinforced concrete with steel,0.13,0.015,0.003,0.002,High,100,false
+concrete block,concrete,1800,1.2,0.7,ANSI32,0.09,Lightweight concrete block,0.075,0.010,0.003,0.002,High,60,false
+aerated concrete,concrete,600,0.15,0.5,DOTS,0.18,Autoclaved aerated concrete,0.16,0.015,0.003,0.002,Medium,50,false
+90mm hollow core block,concrete,1020,0.6,0.5,ANSI32,0.08,90mm Columbia Kivi hollow core block kuivtihedus 1020 kg/m³,0.07,0.008,0.002,0.001,High,75,false
+140mm hollow core block,concrete,1160,1.19,0.5,ANSI32,0.081,140mm Columbia Kivi hollow core block kuivtihedus 1160 kg/m³,0.07,0.008,0.002,0.001,High,75,false
+190mm hollow core block,concrete,1060,1.19,0.5,ANSI32,0.081,190mm Columbia Kivi hollow core block kuivtihedus 1060 kg/m³,0.07,0.008,0.002,0.001,High,75,false
+240mm hollow core block,concrete,1020,0.6,0.5,ANSI32,0.08,240mm Columbia Kivi hollow core block kuivtihedus 1020 kg/m³,0.07,0.008,0.002,0.001,High,75,false
+hollow core concrete block,concrete,1020,0.6,0.5,ANSI32,0.08,Columbia Kivi hollow core concrete block kuivtihedus 1020 kg/m³,0.07,0.008,0.002,0.001,High,75,false
+HCE200 hollow core slab,precast,1150,1.5,0.8,ANSI31,0.12,200mm HCE hollow core slab 230 kg/m² area weight,0.105,0.012,0.002,0.001,High,80,false
+HCE220 hollow core slab,precast,1227,1.5,0.8,ANSI31,0.12,220mm HCE hollow core slab 270 kg/m² area weight,0.105,0.012,0.002,0.001,High,80,false
+HCE265 hollow core slab,precast,1321,1.6,0.8,ANSI31,0.13,265mm HCE hollow core slab 350 kg/m² area weight,0.11,0.013,0.002,0.002,High,80,false
+HCE320 hollow core slab,precast,1406,1.6,0.8,ANSI31,0.13,320mm HCE hollow core slab 450 kg/m² area weight,0.11,0.013,0.002,0.002,High,80,false
+HCE400 hollow core slab,precast,1500,1.7,0.8,ANSI31,0.14,400mm HCE hollow core slab 600 kg/m² area weight,0.12,0.015,0.003,0.002,High,80,false
+HCE500 hollow core slab,precast,1600,1.8,0.8,ANSI31,0.15,500mm HCE hollow core slab 800 kg/m² area weight,0.13,0.015,0.003,0.002,High,80,false
+PIR insulation,insulation,35,0.022,0.0,INSUL,3.8,Polyisocyanurate foam insulation,3.5,0.15,0.05,0.10,Low,40,false
+EPS insulation,insulation,20,0.035,0.0,INSUL,2.5,Expanded polystyrene insulation,2.2,0.12,0.04,0.14,Medium,50,false
+XPS insulation,insulation,35,0.030,0.0,INSUL,6.2,Extruded polystyrene insulation,5.8,0.15,0.05,0.20,Low,50,false
+mineral wool,insulation,50,0.040,0.1,INSUL,1.3,Rock wool insulation,1.1,0.08,0.02,0.10,High,60,false
+glass wool,insulation,25,0.040,0.05,INSUL,1.1,Glass fiber insulation,0.95,0.07,0.02,0.06,High,50,false
+PUR insulation,insulation,40,0.025,0.0,INSUL,4.2,Polyurethane foam insulation,3.9,0.15,0.05,0.10,Low,35,false
+gypsum plaster,finish,1200,0.40,0.0,PLAST,0.12,Interior gypsum plaster finish,0.10,0.015,0.003,0.002,Medium,25,false
+cement plaster,finish,1800,0.80,0.3,PLAST,0.73,Exterior cement-based plaster,0.69,0.025,0.005,0.01,Low,30,false
+lime plaster,finish,1600,0.70,0.1,PLAST,0.89,Traditional lime plaster,0.84,0.030,0.005,0.015,High,100,false
+screed,finish,2000,1.40,0.2,EARTH,0.15,Cement screed floor finish,0.13,0.015,0.003,0.002,Medium,50,false
+cement screed,finish,2000,1.40,0.2,EARTH,0.15,Cement screed floor finish,0.13,0.015,0.003,0.002,Medium,50,false
+ceramic tiles,finish,2300,1.30,0.0,SOLID,0.35,Ceramic floor tiles,0.30,0.025,0.015,0.010,Medium,30,false
+gypsum board,finish,850,0.25,0.3,GYPSUM,0.38,Gypsum drywall board,0.32,0.035,0.015,0.015,High,30,false
+substrate,landscaping,1600,0.5,0.0,EARTH,0.08,Growing substrate for green roofs,0.05,0.02,0.005,0.005,High,20,false
+drainage layer,landscaping,400,0.1,0.0,GRAVEL,0.02,Drainage gravel layer,0.015,0.003,0.001,0.001,High,50,false
+gravel,landscaping,1600,2.0,0.0,GRAVEL,0.02,Natural gravel aggregate,0.015,0.003,0.001,0.001,High,100,false
+steel,structural,7850,50.0,0.15,STEEL,2.3,Structural steel,2.1,0.12,0.05,0.03,High,80,false
+timber,structural,500,0.13,0.8,WOOD,-0.9,Structural timber,-1.3,0.15,0.05,0.30,High,60,false
+CLT,structural,480,0.13,1.0,WOOD,-0.7,Cross-laminated timber,-1.1,0.20,0.08,0.12,High,80,false
+waterproof membrane,membrane,1500,0.20,0.0,SOLID,3.2,Waterproofing membrane,2.9,0.15,0.05,0.10,Low,20,false
+vapor barrier,membrane,950,0.20,0.0,SOLID,2.1,Vapor barrier film,1.8,0.12,0.04,0.16,Low,15,false
+windproof membrane,membrane,400,0.10,0.0,NET,1.8,Breathable windproof membrane,1.5,0.12,0.04,0.14,Medium,25,false

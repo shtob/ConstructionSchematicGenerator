@@ -1,0 +1,28 @@
+Rule_Type,Property,Condition,Value,Error_Message,Material_Types_Affected
+required,name,not_empty,,Material name is required,all
+required,type,not_empty,,Material type is required,all
+required,density,not_empty,,Density is required,all
+required,thermal_conductivity,not_empty,,Thermal conductivity is required,all
+minimum,density,greater_than,0,Density must be greater than 0,all
+minimum,thermal_conductivity,greater_than_equal,0,Thermal conductivity cannot be negative,all
+minimum,fire_resistance_per_mm,greater_than_equal,0,Fire resistance cannot be negative,all
+minimum,co2_factor,greater_than_equal,-2,CO2 factor cannot be less than -2 (carbon negative materials),all
+maximum,density,less_than_equal,20000,Density cannot exceed 20000 kg/m³,all
+maximum,thermal_conductivity,less_than_equal,500,Thermal conductivity cannot exceed 500 W/mK,all
+maximum,fire_resistance_per_mm,less_than_equal,10,Fire resistance cannot exceed 10 min/mm,all
+maximum,co2_factor,less_than_equal,20,CO2 factor cannot exceed 20 kg/kg,all
+range,lifespan,between,1-200,Lifespan must be between 1 and 200 years,all
+enum,type,in_list,"concrete,masonry,insulation,membrane,finish,landscaping,timber,steel",Invalid material type,all
+enum,recyclability,in_list,"Low,Medium,High",Recyclability must be Low Medium or High,all
+enum,hatch_pattern,in_list,"ANSI31,ANSI32,DOTS,INSUL,STEEL,WOOD,PLAST,GYPSUM,EARTH,GRAVEL,SOLID,NET",Invalid hatch pattern,all
+logical,density,concrete_check,1000-3000,Concrete density should be 1000-3000 kg/m³,concrete
+logical,density,insulation_check,10-200,Insulation density should be 10-200 kg/m³,insulation
+logical,density,steel_check,7000-8000,Steel density should be 7000-8000 kg/m³,steel
+logical,thermal_conductivity,insulation_check,0.010-0.250,Insulation thermal conductivity should be 0.010-0.250 W/mK,insulation
+logical,thermal_conductivity,concrete_check,0.100-3.000,Concrete thermal conductivity should be 0.100-3.000 W/mK,concrete
+logical,fire_resistance_per_mm,membrane_check,0,Membranes typically have 0 fire resistance,membrane
+logical,co2_factor,timber_check,-2.0-2.0,Timber CO2 can be negative (carbon storage) to positive,timber
+consistency,hatch_pattern,concrete_match,"ANSI31,ANSI32",Concrete should use ANSI31 or ANSI32 hatch patterns,concrete
+consistency,hatch_pattern,insulation_match,INSUL,Insulation should use INSUL hatch pattern,insulation
+consistency,hatch_pattern,steel_match,STEEL,Steel should use STEEL hatch pattern,steel
+consistency,hatch_pattern,timber_match,WOOD,Timber should use WOOD hatch pattern,timber

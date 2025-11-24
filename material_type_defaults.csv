@@ -1,0 +1,9 @@
+Material_Type,Default_Thickness_mm,Default_Density_kg_m3,Default_Thermal_Conductivity_W_mK,Default_Fire_Resistance_min_mm,Default_Hatch_Pattern,Default_CO2_Factor_kg_kg,Default_Recyclability,Default_Lifespan_years,Typical_Use_Cases
+concrete,200,2400,1.8,1.0,ANSI31,0.13,Medium,80,Walls|Foundations|Slabs
+insulation,100,35,0.030,0.0,INSUL,3.0,Medium,50,Thermal insulation|Wall cavities|Roof insulation
+membrane,0,1000,0.20,0.0,SOLID,2.5,Low,20,Waterproofing|Vapor barriers|Wind barriers
+finish,15,1200,0.40,0.0,PLAST,0.30,Medium,30,Interior finishes|Plaster|Tiles
+landscaping,100,1200,1.0,0.0,EARTH,0.05,High,50,Green roof substrate|Drainage|Gravel
+timber,50,500,0.13,0.8,WOOD,-0.9,High,60,Structural elements|CLT|Beams
+steel,10,7850,50.0,0.15,STEEL,2.3,High,80,Structural steel|Reinforcement|Profiles
+masonry,200,1800,1.2,0.7,ANSI32,0.09,High,75,Brick walls|Block walls|Stone

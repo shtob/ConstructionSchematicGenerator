@@ -1,0 +1,1155 @@
+/* Compact icon-only buttons for layer header */
+.btn-compact {
+    padding: 0.15rem 0.35rem;
+    line-height: 1;
+}
+.btn-compact i, .btn-compact svg {
+    pointer-events: none;
+}
+
+/* Fixed-height builder modal: header/footer fixed, body scrolls */
+#constructionCreateModal .modal-content {
+    height: calc(85vh + 120px); /* 70px taller than before */
+    max-height: 98vh;
+}
+#constructionCreateModal .modal-body {
+    overflow: auto;
+}
+#constructionCreateModal .modal-dialog {
+    /* Make modal 180px wider than Bootstrap's 1320px for xxl */
+    max-width: calc(1320px + 180px);
+}
+
+/* Show inner card headers (Material Catalogue and Construction Builder) within modal */
+/* Construction Design Automation Tool Styles */
+
+:root {
+    --primary-color: #0066cc;
+    --secondary-color: #28a745;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --light-gray: #f8f9fa;
+    --border-color: #dee2e6;
+    /* Builder action buttons (layer row) */
+    --layer-action-btn-size: 30px; /* control size of all four buttons */
+    --layer-action-btn-gap: 6px;   /* horizontal gap between buttons */
+}
+
+body {
+    background-color: var(--light-gray);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar-brand {
+    font-weight: 600;
+}
+
+.card {
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    background-color: white;
+    border-bottom: 2px solid var(--primary-color);
+    font-weight: 600;
+}
+
+/* Examples Section */
+.examples-container {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+/* Construction Presets/Examples */
+.preset-item {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Delete action for saved/project items */
+.preset-delete {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: none;
+    background: rgba(255,255,255,0.9);
+    color: var(--danger-color);
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+    opacity: 0.9;
+}
+.preset-delete:hover {
+    transform: scale(1.05);
+    opacity: 1;
+}
+.preset-delete i {
+    pointer-events: none;
+}
+
+.preset-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--primary-color);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+}
+
+.preset-item:hover {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+.preset-item:hover::before {
+    transform: scaleY(1);
+}
+
+.preset-item:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Selected state for examples list */
+.preset-item.selected {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, #eef6ff 0%, #e3f2fd 100%);
+    box-shadow: 0 6px 12px rgba(0, 102, 204, 0.15);
+}
+.preset-item.selected::before {
+    transform: scaleY(1);
+}
+
+.preset-name {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 1.05em;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+}
+
+.preset-name::before {
+    content: '🏗️';
+    margin-right: 8px;
+    font-size: 1.2em;
+}
+
+.preset-description {
+    font-size: 0.85em;
+    color: #495057;
+    margin-bottom: 4px;
+    line-height: 1.4;
+}
+.preset-name .marker {
+    font-size: 1em;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+.preset-name .name {
+    font-size: 0.9em;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.preset-stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.preset-stats .stat {
+    background-color: rgba(0, 102, 204, 0.1);
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    color: var(--primary-color);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.preset-stats .stat i {
+    font-size: 0.9em;
+}
+
+/* Library modal: project cards grid */
+.lib-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+}
+.lib-card .btn {
+    padding: 4px 6px;
+}
+
+/* Legacy example-item styles for backwards compatibility */
+.example-item {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.example-item:hover {
+    background-color: #e9ecef;
+    border-color: var(--primary-color);
+    transform: translateY(-1px);
+}
+
+.example-item .example-name {
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 4px;
+}
+
+.example-item .example-description {
+    font-size: 0.9em;
+    color: #6c757d;
+    margin-bottom: 4px;
+}
+
+.example-item .example-element {
+    font-size: 0.8em;
+    color: var(--secondary-color);
+    font-family: monospace;
+}
+
+/* Materials Grid */
+.materials-grid {
+    max-height: 300px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+}
+
+/* Materials Grid - 3 Columns Layout */
+.materials-grid-3col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.material-item {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 0.85em;
+    transition: all 0.3s ease;
+}
+
+.material-item:hover {
+    border-color: var(--primary-color);
+    background-color: #f8f9fa;
+}
+
+/* Material Cards */
+.material-card-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.material-card {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 8px 8px 0 0;
+    padding: 15px;
+    flex: 1;
+    transition: all 0.3s ease;
+}
+
+.material-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(0,102,204,0.1);
+}
+
+.material-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.material-name {
+    font-weight: 600;
+    color: var(--primary-color);
+    font-size: 0.9em;
+    line-height: 1.3;
+    flex: 1;
+    margin-right: 8px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.material-type-badge {
+    background-color: var(--secondary-color);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 12px;
+    font-size: 0.7em;
+    text-transform: uppercase;
+    font-weight: 500;
+    flex-shrink: 0;
+}
+
+.material-properties {
+    flex: 1;
+}
+
+.property {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: 0.8em;
+}
+
+.property-label {
+    font-weight: 500;
+    color: #666;
+}
+
+.property-value {
+    color: #333;
+    font-weight: 500;
+}
+
+.button-container {
+    display: flex;
+    gap: 8px;
+    background-color: #f8f9fa;
+    padding: 10px;
+    border: 1px solid #dee2e6;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+}
+
+.add-btn, .edit-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.add-btn {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.add-btn:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+}
+
+.edit-btn {
+    background-color: #6c757d;
+    color: white;
+}
+
+.edit-btn:hover {
+    background-color: #5a6268;
+    transform: translateY(-1px);
+}
+
+.material-name {
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 2px;
+}
+
+.material-type {
+    color: var(--secondary-color);
+    font-size: 0.8em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.material-props {
+    color: #6c757d;
+    font-size: 0.75em;
+}
+
+/* Results Section */
+.properties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.property-item {
+    text-align: center;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
+
+.property-value {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.property-label {
+    font-size: 0.9em;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.property-unit {
+    font-size: 0.8em;
+    color: #6c757d;
+}
+
+/* Layers Information */
+.layer-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    margin-bottom: 8px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.layer-number {
+    background-color: var(--primary-color);
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.layer-info {
+    flex-grow: 1;
+}
+
+.layer-material {
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 2px;
+}
+
+.layer-thickness {
+    color: var(--secondary-color);
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+/* Form Enhancements */
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    font-weight: 600;
+    padding: 10px 20px;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    border-color: #0056b3;
+}
+
+.btn-success {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    font-weight: 600;
+}
+
+/* Loading Spinner */
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .properties-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .materials-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .layer-item {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: center;
+    }
+    
+    .layer-number {
+        margin-right: 0;
+        margin-bottom: 10px;
+    }
+}
+
+@media (max-width: 576px) {
+    .properties-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .property-item {
+        padding: 10px;
+    }
+    
+    .property-value {
+        font-size: 1.2em;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Scrollbar Styling */
+.examples-container::-webkit-scrollbar,
+.materials-grid::-webkit-scrollbar {
+    width: 6px;
+}
+
+.examples-container::-webkit-scrollbar-track,
+.materials-grid::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.examples-container::-webkit-scrollbar-thumb,
+.materials-grid::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+/* Assembly editor row under a layer */
+.assembly-editor-row {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    margin: -8px 0 12px 24px; /* reduced indent under layer circle */
+    padding: 12px 16px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+}
+
+.construction-layer {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 0; /* the editor row handles spacing */
+}
+
+.examples-container::-webkit-scrollbar-thumb:hover,
+.materials-grid::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+}
+
+/* Error and Success States */
+.alert {
+    border-radius: 8px;
+    border: none;
+    font-weight: 500;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border-left: 4px solid var(--secondary-color);
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border-left: 4px solid var(--danger-color);
+}
+
+/* SVG Drawing Container */
+.svg-drawing-container {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 10px 0;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.svg-drawing-container svg {
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    background-color: white;
+}
+
+/* CO2 Impact Section */
+.co2-section {
+    background-color: #f0f8f0;
+    border-radius: 8px;
+    padding: 15px;
+    border-left: 4px solid #28a745;
+}
+
+.co2-section h6 {
+    color: #155724;
+    margin-bottom: 15px;
+}
+
+.co2-total .property-value {
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+/* Clickable Material Items */
+.material-item.clickable {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.material-item.clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-color: var(--primary-color);
+}
+
+.material-action {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 0.75em;
+    color: var(--primary-color);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.material-item.clickable:hover .material-action {
+    opacity: 1;
+}
+
+/* Material Details Modal */
+.property-list {
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    padding: 15px;
+}
+
+.property-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.property-row:last-child {
+    border-bottom: none;
+}
+
+.property-row.highlight {
+    background-color: #e3f2fd;
+    margin: -8px -15px 8px -15px;
+    padding: 12px 15px;
+    border-radius: 4px;
+}
+
+.property-label {
+    font-weight: 500;
+    color: #495057;
+}
+
+.property-value {
+    font-weight: 600;
+    color: #212529;
+}
+
+/* CO2 Breakdown Chart */
+.co2-breakdown {
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    padding: 15px;
+}
+
+.breakdown-item {
+    margin-bottom: 12px;
+}
+
+.breakdown-bar {
+    background-color: #e9ecef;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.breakdown-fill {
+    height: 100%;
+    background-color: #007bff;
+    transition: width 0.5s ease;
+}
+
+.breakdown-fill.transport {
+    background-color: #28a745;
+}
+
+.breakdown-fill.installation {
+    background-color: #ffc107;
+}
+
+.breakdown-fill.end-of-life {
+    background-color: #dc3545;
+}
+
+.breakdown-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875em;
+}
+
+.breakdown-value {
+    font-weight: 600;
+    color: #495057;
+}
+
+/* Layer Builder Styles */
+.layers-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.layer-item {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    padding: 15px;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.layer-item:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-color: var(--primary-color);
+}
+
+.layer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.layer-info {
+    flex: 1;
+}
+
+.layer-material {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.layer-material strong {
+    color: #495057;
+}
+
+.layer-details {
+    display: flex;
+    align-items: center;
+}
+
+.layer-thickness {
+    font-weight: 600;
+    color: var(--primary-color);
+    font-size: 1.1em;
+}
+
+.layer-controls {
+    margin-left: 15px;
+}
+
+.layer-position {
+    position: absolute;
+    top: -8px;
+    left: 10px;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.75em;
+    font-weight: 600;
+}
+
+/* Layer Builder Modal Specific */
+.modal-xl .modal-body {
+    padding: 1.5rem;
+}
+
+.layer-builder-controls .card {
+    height: fit-content;
+}
+
+/* Description Preview */
+#descriptionPreview {
+    resize: none;
+    border: 2px dashed #dee2e6;
+    font-family: 'Courier New', monospace;
+    line-height: 1.6;
+}
+
+#descriptionPreview:not(:empty) {
+    border-color: var(--primary-color);
+    background-color: #f0f8ff;
+}
+
+/* Layer Builder Instructions */
+.card-body ul {
+    padding-left: 1.2rem;
+}
+
+.card-body ul li {
+    margin-bottom: 0.25rem;
+    color: #6c757d;
+}
+
+/* Empty state styling */
+.layers-list .text-center {
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    background-color: #fafafa;
+}
+
+/* Button group in layer controls */
+.layer-controls .btn-group {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.layer-controls .btn {
+    border-color: #dee2e6;
+}
+
+.layer-controls .btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Modal footer buttons */
+.modal-footer .btn {
+    min-width: 120px;
+}
+
+/* Responsive adjustments for layer builder */
+@media (max-width: 768px) {
+    .modal-xl .modal-dialog {
+        margin: 10px;
+        max-width: calc(100% - 20px);
+    }
+    
+    .layer-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .layer-controls {
+        margin-left: 0;
+        width: 100%;
+    }
+    
+    .layer-controls .btn-group {
+        width: 100%;
+    }
+    
+    .layer-controls .btn {
+        flex: 1;
+    }
+}
+
+/* User Materials Section */
+.user-material {
+    position: relative;
+}
+
+.material-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.material-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.user-material:hover .material-actions {
+    opacity: 1;
+}
+
+.material-actions .btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Material Creator Modal */
+#materialCreatorModal .modal-body {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+#materialCreatorModal .form-label {
+    font-weight: 500;
+    color: #495057;
+}
+
+#materialCreatorModal .form-control:focus,
+#materialCreatorModal .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+}
+
+/* Badge styling for user materials */
+.badge.bg-info {
+    background-color: #17a2b8 !important;
+}
+
+.badge.bg-success {
+    background-color: #28a745 !important;
+}
+
+/* Material grid responsive adjustments */
+@media (max-width: 768px) {
+    .materials-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .material-actions {
+        opacity: 1;
+    }
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Material Constructor Interface Styles */
+.materials-grid .material-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.materials-grid .material-card:hover {
+    border-color: #0d6efd;
+    box-shadow: 0 2px 8px rgba(13, 110, 253, 0.15);
+    transform: translateY(-1px);
+}
+
+.construction-layers .construction-layer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: white;
+}
+
+.construction-layers .layer-number {
+    background: #0d6efd;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.construction-layers .layer-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.construction-layers .layer-actions .btn {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+/* Ensure builder layer action buttons keep identical size regardless of color/state */
+.layer-col-actions { gap: var(--layer-action-btn-gap); }
+.layer-col-actions .btn-compact {
+    width: var(--layer-action-btn-size);
+    height: var(--layer-action-btn-size);
+    padding: 0 !important; /* override any global .btn-primary padding */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.layer-col-actions .btn-compact i,
+.layer-col-actions .btn-compact svg { pointer-events: none; }
+
+/* Custom truss+plus icon styling */
+.icon-truss-plus {
+    width: 16px;
+    height: 16px;
+}
+.icon-truss-rect {
+    fill: currentColor;
+    opacity: 0.9;
+}
+.icon-truss-cutout {
+    fill: white;
+    opacity: 1;
+}
+.icon-plus {
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+.icon-plus-shadow {
+    stroke: currentColor;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    opacity: 0.15;
+}
+
+.properties-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.property-card {
+    text-align: center;
+    padding: 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background: #f8f9fa;
+}
+
+/* Exact-width layout for layer row inside the builder */
+.layer-row { gap: 8px; width: 100%; }
+.layer-col-number { flex: 0 0 5%; max-width: 5%; display: flex; align-items: center; justify-content: flex-start; min-width: 40px; }
+.layer-col-material { flex: 0 0 50%; max-width: 50%; }
+.layer-col-thickness { flex: 0 0 12%; max-width: 12%; }
+.layer-col-actions { flex: 0 0 26%; max-width: 26%; }
+
+/* Assembly editor: 4-column exact layout with tighter vertical rhythm */
+.assembly-grid { gap: 8px; width: 100%; }
+.assembly-grid .asm-col { display: flex; flex-direction: column; }
+.asm-col-size { flex: 0 0 23%; max-width: 23%; }
+.asm-col-spacing { flex: 0 0 18%; max-width: 18%; }
+.asm-col-member { flex: 0 0 42%; max-width: 42%; }
+.asm-col-rotate { flex: 0 0 10%; max-width: 10%; }
+.assembly-grid .asm-label { margin-bottom: 2px; font-size: 0.9rem; }
+.assembly-editor-row { padding-top: 10px; padding-bottom: 10px; }
+
+@media (max-width: 768px) {
+    /* Allow wrapping on small screens while keeping min usability */
+    .layer-col-material, .layer-col-actions, .layer-col-thickness, .layer-col-number,
+    .asm-col-size, .asm-col-spacing, .asm-col-member, .asm-col-rotate {
+        flex: 0 0 100%; max-width: 100%;
+    }
+}
+
+.property-card .property-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: #0d6efd;
+    margin-bottom: 4px;
+}
+
+/* Description block under material select no longer used (moved under material UI) */
+
+/* 3-Column Material Grid Responsive */
+@media (max-width: 1200px) {
+    .materials-grid-3col {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .materials-grid-3col {
+        grid-template-columns: 1fr;
+    }
+}

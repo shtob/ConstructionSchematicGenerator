@@ -1,0 +1,17 @@
+Property,Data_Type,Required,Description,Units,Min_Value,Max_Value,Example_Values
+name,string,yes,Material name,text,,,C30/37 concrete|PIR insulation|steel
+type,string,yes,Material category,text,,,concrete|masonry|insulation|membrane|finish|landscaping|timber|steel
+density,float,yes,Material density,kg/m³,1,10000,2400|35|7850
+thermal_conductivity,float,yes,Thermal conductivity,W/mK,0.001,100,1.8|0.022|50.0
+fire_resistance_per_mm,float,yes,Fire resistance per mm thickness,minutes/mm,0,5,1.0|0.0|0.15
+hatch_pattern,string,yes,DXF hatch pattern name,text,,,ANSI31|INSUL|STEEL|SOLID|DOTS
+co2_factor,float,yes,Total lifecycle CO2 factor,kg_CO2/kg,0,20,0.13|3.8|2.3
+description,string,yes,Material description,text,,,Standard structural concrete C30/37
+co2_production,float,yes,CO2 from production (A1-A3),kg_CO2/kg,0,20,0.11|3.5|2.1
+co2_transport,float,yes,CO2 from transport (A4),kg_CO2/kg,0,5,0.015|0.15|0.12
+co2_installation,float,yes,CO2 from installation (A5),kg_CO2/kg,0,2,0.003|0.05|0.05
+co2_end_of_life,float,yes,CO2 from end of life (C1-C4),kg_CO2/kg,0,5,0.002|0.10|0.03
+recyclability,string,yes,Recyclability rating,text,,,Low|Medium|High
+lifespan,integer,yes,Expected lifespan,years,1,200,80|40|80
+is_user_material,boolean,no,User created material flag,boolean,,,false|true
+vapor_resistance,string,no,Vapor resistance for membranes,text,,,high|medium|low

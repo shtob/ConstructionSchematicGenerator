@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Construction Design Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #dc3545, #fd7e14);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        .construction-card {
+            border-left: 4px solid #007bff;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .construction-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .public-example {
+            border-left-color: #28a745;
+        }
+        .personal-example {
+            border-left-color: #6c757d;
+        }
+        .status-badge {
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h1 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Admin Panel
+                    </h1>
+                    <p class="mb-0 opacity-75">Manage constructions, materials, and public examples</p>
+                </div>
+                <div class="col-auto">
+                    <a href="/" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to App
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="constructions-tab" data-bs-toggle="tab" data-bs-target="#constructions-panel" type="button" role="tab">
+                    <i class="fas fa-building me-2"></i>
+                    Constructions
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="materials-tab" data-bs-toggle="tab" data-bs-target="#materials-panel" type="button" role="tab">
+                    <i class="fas fa-cube me-2"></i>
+                    Materials
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="adminTabsContent">
+            <!-- Constructions Panel -->
+            <div class="tab-pane fade show active" id="constructions-panel" role="tabpanel">
+                <!-- Stats Summary -->
+                <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-2x mb-2"></i>
+                        <h3 id="totalConstructions">0</h3>
+                        <p class="mb-0">Total Constructions</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-star fa-2x mb-2"></i>
+                        <h3 id="publicExamples">0</h3>
+                        <p class="mb-0">Public + Default</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user fa-2x mb-2"></i>
+                        <h3 id="personalExamples">0</h3>
+                        <p class="mb-0">Personal Examples</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-clock fa-2x mb-2"></i>
+                        <h3 id="recentCount">0</h3>
+                        <p class="mb-0">Recent (24h)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="statusFilter" class="form-label">Filter by Status</label>
+                        <select class="form-select" id="statusFilter">
+                            <option value="all">All Constructions</option>
+                            <option value="default">Default Examples</option>
+                            <option value="public">Public Examples</option>
+                            <option value="personal">Personal Only</option>
+                            <option value="pending">Pending Review</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="searchInput" class="form-label">Search</label>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search by name or description...">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end gap-2">
+                        <button class="btn btn-success d-none" onclick="adminPanel.createConstruction()">
+                            <i class="fas fa-plus me-1"></i>
+                            Create New
+                        </button>
+                        <button class="btn btn-primary" onclick="adminPanel.loadConstructions()">
+                            <i class="fas fa-sync-alt me-1"></i>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                <!-- Constructions List -->
+                <div id="constructionsList">
+                    <div class="text-center p-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading constructions...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Materials Panel -->
+            <div class="tab-pane fade" id="materials-panel" role="tabpanel">
+                <!-- Materials Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <i class="fas fa-cube fa-2x mb-2"></i>
+                                <h3 id="totalMaterials">0</h3>
+                                <p class="mb-0">Total Materials</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <i class="fas fa-shield-check fa-2x mb-2"></i>
+                                <h3 id="defaultMaterials">0</h3>
+                                <p class="mb-0">Default Materials</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <h3 id="publicMaterials">0</h3>
+                                <p class="mb-0">Public Materials</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <i class="fas fa-user fa-2x mb-2"></i>
+                                <h3 id="userMaterials">0</h3>
+                                <p class="mb-0">User Materials</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Material Filters -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="materialStatusFilter" class="form-label">Filter by Status</label>
+                                <select class="form-select" id="materialStatusFilter">
+                                    <option value="all">All Materials</option>
+                                    <option value="default">Default Materials</option>
+                                    <option value="public">Public Materials</option>
+                                    <option value="user">User Materials</option>
+                                    <option value="pending">Pending Review</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="materialTypeFilter" class="form-label">Filter by Type</label>
+                                <select class="form-select" id="materialTypeFilter">
+                                    <option value="all">All Types</option>
+                                    <option value="concrete">Concrete</option>
+                                    <option value="insulation">Insulation</option>
+                                    <option value="steel">Steel</option>
+                                    <option value="timber">Timber</option>
+                                    <option value="masonry">Masonry</option>
+                                    <option value="finish">Finish</option>
+                                    <option value="membrane">Membrane</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="materialSearchInput" class="form-label">Search</label>
+                                <input type="text" class="form-control" id="materialSearchInput" placeholder="Search by name...">
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-12 d-flex gap-2">
+                                <button class="btn btn-success" onclick="adminPanel.createDefaultMaterial()">
+                                    <i class="fas fa-plus me-1"></i>
+                                    Create Default Material
+                                </button>
+                                <button class="btn btn-primary" onclick="adminPanel.loadMaterials()">
+                                    <i class="fas fa-sync-alt me-1"></i>
+                                    Refresh Materials
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Materials List -->
+                <div id="materialsList">
+                    <div class="text-center p-4">
+                        <div class="spinner-border text-info" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading materials...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class AdminPanel {
+            constructor() {
+                this.constructions = [];
+                this.materials = [];
+                this.defaultMaterials = [];
+                this.userMaterials = [];
+                this.init();
+            }
+
+            init() {
+                this.loadConstructions();
+                this.loadMaterials();
+                this.setupEventListeners();
+                this.setupTabEventListeners();
+            }
+
+            setupEventListeners() {
+                const statusFilter = document.getElementById('statusFilter');
+                const searchInput = document.getElementById('searchInput');
+
+                statusFilter.addEventListener('change', () => this.filterConstructions());
+                searchInput.addEventListener('input', () => this.filterConstructions());
+
+                // Material event listeners
+                const materialStatusFilter = document.getElementById('materialStatusFilter');
+                const materialTypeFilter = document.getElementById('materialTypeFilter');
+                const materialSearchInput = document.getElementById('materialSearchInput');
+
+                if (materialStatusFilter) {
+                    materialStatusFilter.addEventListener('change', () => this.filterMaterials());
+                }
+                if (materialTypeFilter) {
+                    materialTypeFilter.addEventListener('change', () => this.filterMaterials());
+                }
+                if (materialSearchInput) {
+                    materialSearchInput.addEventListener('input', () => this.filterMaterials());
+                }
+            }
+
+            setupTabEventListeners() {
+                const materialsTab = document.getElementById('materials-tab');
+                if (materialsTab) {
+                    materialsTab.addEventListener('shown.bs.tab', () => {
+                        this.loadMaterials();
+                    });
+                }
+            }
+
+            async loadConstructions() {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    // Load examples and saved constructions in parallel
+                    const [examplesRes, savedRes] = await Promise.all([
+                        fetch(`/api/admin/examples?admin_key=${adminKey}`),
+                        fetch(`/api/admin/saved-constructions?admin_key=${adminKey}`)
+                    ]);
+                    const [examplesData, savedData] = await Promise.all([
+                        examplesRes.json(),
+                        savedRes.json()
+                    ]);
+
+                    if (!examplesData.success) throw new Error(examplesData.error || 'Failed to load examples');
+                    if (!savedData.success) throw new Error(savedData.error || 'Failed to load saved constructions');
+
+                    const examples = (examplesData.examples || []).map(ex => ({
+                        source: 'example',
+                        id: ex.id,
+                        name: ex.name || '',
+                        description: ex.description || '',
+                        element_name: ex.element_name || '',
+                        is_default: !!ex.is_default,
+                        is_example: !ex.is_default, // mark non-default examples as personal
+                        is_public_example: false,
+                        is_hidden: false,
+                        created_at: ex.created_at || new Date().toISOString(),
+                        user_session: 'system',
+                        promoted_by_admin: null,
+                        promoted_at: null
+                    }));
+
+                    const saved = (savedData.saved || []).map(s => ({
+                        source: 'saved',
+                        id: s.id,
+                        name: s.name || '',
+                        description: s.description || '',
+                        element_name: s.element_name || '',
+                        is_default: false,
+                        is_example: !!s.is_example,
+                        is_public_example: !!s.is_public_example,
+                        is_hidden: false,
+                        created_at: s.created_at || new Date().toISOString(),
+                        user_session: s.user_session,
+                        promoted_by_admin: s.promoted_by_admin,
+                        promoted_at: s.promoted_at
+                    }));
+
+                    this.constructions = [...examples, ...saved];
+                    // Sort by created_at desc
+                    this.constructions.sort((a,b)=> new Date(b.created_at) - new Date(a.created_at));
+                    this.updateStats();
+                    this.displayConstructions(this.constructions);
+                } catch (error) {
+                    console.error('Error loading constructions:', error);
+                    this.showError('Failed to load constructions: ' + error.message);
+                }
+            }
+
+            updateStats() {
+                const total = this.constructions.length;
+                const publicExamples = this.constructions.filter(c => c.is_public_example).length;
+                const personalExamples = this.constructions.filter(c => c.is_example && !c.is_public_example && !c.is_default).length;
+                const defaultExamples = this.constructions.filter(c => c.is_default).length;
+                
+                const now = new Date();
+                const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+                const recent = this.constructions.filter(c => new Date(c.created_at) > yesterday && !c.is_default).length;
+
+                document.getElementById('totalConstructions').textContent = total;
+                document.getElementById('publicExamples').textContent = publicExamples + defaultExamples; // Include defaults in examples count
+                document.getElementById('personalExamples').textContent = personalExamples;
+                document.getElementById('recentCount').textContent = recent;
+            }
+
+            displayConstructions(constructions) {
+                const container = document.getElementById('constructionsList');
+                
+                if (constructions.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center p-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h5>No constructions found</h5>
+                            <p class="text-muted">No constructions match the current filters.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const constructionsHTML = constructions.map(construction => `
+                    <div class="card construction-card mb-3 ${this.getCardClass(construction)}">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-start justify-content-between mb-2">
+                                        <h5 class="card-title mb-0">${construction.name}</h5>
+                                        <div class="d-flex gap-1">
+                                            ${this.getStatusBadges(construction)}
+                                        </div>
+                                    </div>
+                                    <p class="card-text text-muted mb-2">
+                                        <strong>Element:</strong> ${construction.element_name} | 
+                                        <strong>Created:</strong> ${new Date(construction.created_at).toLocaleDateString()}
+                                        ${construction.user_session ? `| <strong>User:</strong> ${construction.user_session}` : ''}
+                                    </p>
+                                    <p class="card-text">${construction.description}</p>
+                                    ${construction.promoted_at ? `
+                                        <p class="card-text">
+                                            <small class="text-success">
+                                                <i class="fas fa-check-circle me-1"></i>
+                                                Promoted on ${new Date(construction.promoted_at).toLocaleDateString()}
+                                            </small>
+                                        </p>
+                                    ` : ''}
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-grid gap-2">
+                                        ${this.getActionButtons(construction)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = constructionsHTML;
+            }
+
+            getCardClass(construction) {
+                if (construction.is_public_example) return 'public-example';
+                if (construction.is_example) return 'personal-example';
+                return '';
+            }
+
+            getStatusBadges(construction) {
+                const badges = [];
+                
+                if (construction.is_default) {
+                    badges.push('<span class="badge bg-info status-badge">Default Example</span>');
+                } else if (construction.is_public_example) {
+                    badges.push('<span class="badge bg-success status-badge">Public Example</span>');
+                } else if (construction.is_example) {
+                    badges.push('<span class="badge bg-secondary status-badge">Personal Example</span>');
+                } else {
+                    badges.push('<span class="badge bg-light text-dark status-badge">Not Example</span>');
+                }
+
+                return badges.join(' ');
+            }
+
+            getActionButtons(construction) {
+                if (construction.source === 'saved') {
+                    const buttons = [];
+                    // Edit layers
+                    buttons.push(`
+                        <button class="btn btn-outline-primary btn-sm" onclick="adminPanel.editLayers('saved', ${construction.id})">
+                            <i class="fas fa-layer-group me-1"></i>
+                            Edit Layers
+                        </button>
+                    `);
+                    if (construction.is_public_example) {
+                        buttons.push(`
+                            <button class="btn btn-warning btn-sm" onclick="adminPanel.demoteConstruction(${construction.id})">
+                                <i class="fas fa-arrow-down me-1"></i>
+                                Demote from Public
+                            </button>
+                        `);
+                    } else {
+                        buttons.push(`
+                            <button class="btn btn-success btn-sm" onclick="adminPanel.promoteSavedToDefault(${construction.id})">
+                                <i class="fas fa-arrow-up me-1"></i>
+                                Promote to Default
+                            </button>
+                        `);
+                    }
+                    buttons.push(`
+                        <button class="btn btn-danger btn-sm" onclick="adminPanel.deleteConstruction('${construction.id}', '${construction.name.replace(/'/g, "\\'")}')">
+                            <i class="fas fa-trash me-1"></i>
+                            Delete
+                        </button>
+                    `);
+                    return buttons.join('\n');
+                }
+                // Example
+                return `
+                    <button class="btn btn-outline-primary btn-sm" onclick="adminPanel.editLayers('example', ${construction.id})">
+                        <i class="fas fa-layer-group me-1"></i>
+                        Edit Layers
+                    </button>
+                    ${construction.is_default ? `
+                        <button class="btn btn-warning btn-sm" onclick="adminPanel.demoteExampleDefault(${construction.id})">
+                            <i class="fas fa-arrow-down me-1"></i>
+                            Demote Default
+                        </button>
+                    ` : `
+                        <button class="btn btn-success btn-sm" onclick="adminPanel.promoteExampleDefault(${construction.id})">
+                            <i class="fas fa-arrow-up me-1"></i>
+                            Promote to Default
+                        </button>
+                    `}
+                    <button class="btn btn-danger btn-sm" onclick="adminPanel.deleteExample('${construction.id}', '${construction.name.replace(/'/g, "\\'")}')">
+                        <i class="fas fa-trash me-1"></i>
+                        Delete
+                    </button>
+                `;
+            }
+
+            async deleteExample(id, name) {
+                const warning = `delete "${name}" from examples - this action cannot be undone`;
+                if (!confirm(`Are you sure you want to ${warning}?`)) return;
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    const response = await fetch(`/api/admin/delete-example?admin_key=${adminKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: Number(id), only_default: false })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        this.showSuccess(`Example deleted (${data.deleted} record${data.deleted === 1 ? '' : 's'})`);
+                        this.loadConstructions();
+                    } else {
+                        throw new Error(data.error || 'Delete failed');
+                    }
+                } catch (error) {
+                    this.showError('Failed to delete example: ' + error.message);
+                }
+            }
+
+            async promoteExampleDefault(id) {
+                if (!confirm('Promote this example to Default?')) return;
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    const response = await fetch(`/api/admin/examples/${id}/promote-default?admin_key=${adminKey}`, { method: 'POST' });
+                    const data = await response.json();
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadConstructions();
+                    } else {
+                        throw new Error(data.error || 'Promote failed');
+                    }
+                } catch (error) {
+                    this.showError('Failed to promote example: ' + error.message);
+                }
+            }
+
+            async demoteExampleDefault(id) {
+                if (!confirm('Demote this example from Default?')) return;
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    const response = await fetch(`/api/admin/examples/${id}/demote-default?admin_key=${adminKey}`, { method: 'POST' });
+                    const data = await response.json();
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadConstructions();
+                    } else {
+                        throw new Error(data.error || 'Demote failed');
+                    }
+                } catch (error) {
+                    this.showError('Failed to demote example: ' + error.message);
+                }
+            }
+
+            async promoteConstruction(id) {
+                if (!confirm('Promote this construction to public examples?')) return;
+                
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/promote/${id}?admin_key=${adminKey}`, {
+                        method: 'POST'
+                    });
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadConstructions();
+                    } else {
+                        throw new Error(data.error);
+                    }
+                } catch (error) {
+                    this.showError('Failed to promote construction: ' + error.message);
+                }
+            }
+
+            async demoteConstruction(id) {
+                if (!confirm('Demote this construction from public examples?')) return;
+                
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/demote/${id}?admin_key=${adminKey}`, {
+                        method: 'POST'
+                    });
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadConstructions();
+                    } else {
+                        throw new Error(data.error);
+                    }
+                } catch (error) {
+                    this.showError('Failed to demote construction: ' + error.message);
+                }
+            }
+
+            async promoteSavedToDefault(id) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    // Load saved construction to prefill fields
+                    const res = await fetch(`/api/admin/saved/${id}?admin_key=${adminKey}`);
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.error || 'Failed to load saved construction');
+                    const saved = data.saved || {};
+
+                    const modalId = 'promoteDefaultModal';
+                    const existing = document.getElementById(modalId);
+                    if (existing) existing.remove();
+
+                    const html = `
+                        <div class="modal fade" id="${modalId}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title"><i class="fas fa-arrow-up me-2"></i>Promote to Default</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="alert alert-info small">
+                                            Choose the marker and name for the new default construction. You can adjust them before promoting.
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Element type</label>
+                                            <select class="form-select" id="promoteElementType">
+                                                <option value="wall" selected>Wall</option>
+                                                <option value="roof">Roof</option>
+                                            </select>
+                                            <div class="form-text">We'll wire this into the construction later.</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Marker</label>
+                                            <input type="text" class="form-control" id="promoteName" value="${(saved.name || '').replace(/"/g, '&quot;')}">
+                                            <div class="form-text">Example: VS-01, PP-01, KL-01, etc.</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Name</label>
+                                            <textarea class="form-control" id="promoteDescription" rows="3">${(saved.description || '')}</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="button" class="btn btn-success" id="confirmPromoteBtn">
+                                            <i class="fas fa-check me-1"></i>Promote
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+
+                    document.body.insertAdjacentHTML('beforeend', html);
+                    const modalEl = document.getElementById(modalId);
+                    const modal = new bootstrap.Modal(modalEl);
+                    modal.show();
+
+                    document.getElementById('confirmPromoteBtn').addEventListener('click', async () => {
+                        const marker = document.getElementById('promoteName').value.trim();
+                        const desc = document.getElementById('promoteDescription').value.trim();
+                        const elementType = document.getElementById('promoteElementType').value;
+                        if (!marker) {
+                            this.showError('Marker and Name are required');
+                            return;
+                        }
+                        try {
+                            const resp = await fetch(`/admin/promote-to-default/${id}?admin_key=${adminKey}`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ name: marker, element_name: marker, description: desc, element_type: elementType })
+                            });
+                            const out = await resp.json();
+                            if (!out.success) throw new Error(out.error || 'Promote failed');
+                            this.showSuccess(out.message || 'Promoted to defaults');
+                            modal.hide();
+                            this.loadConstructions();
+                        } catch (e) {
+                            this.showError('Failed to promote: ' + e.message);
+                        }
+                    });
+                } catch (error) {
+                    this.showError('Failed to open promotion dialog: ' + error.message);
+                }
+            }
+
+            async deleteConstruction(id, name) {
+                const isDefault = String(id).startsWith('default_');
+                const action = isDefault ? 'hide' : 'delete';
+                const warning = isDefault ? 'hide this default example' : `delete "${name}" - this action cannot be undone`;
+                
+                if (!confirm(`Are you sure you want to ${warning}?`)) return;
+                
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/delete/${id}?admin_key=${adminKey}`, {
+                        method: 'DELETE'
+                    });
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadConstructions();
+                    } else {
+                        throw new Error(data.error);
+                    }
+                } catch (error) {
+                    this.showError(`Failed to ${action} construction: ` + error.message);
+                }
+            }
+
+            async editLayers(source, id) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    const endpoint = source === 'saved' ? `/api/admin/saved/${id}` : `/api/admin/examples/${id}`;
+                    const response = await fetch(`${endpoint}?admin_key=${adminKey}`);
+                    const data = await response.json();
+                    if (!data.success) throw new Error(data.error || 'Failed to load layers');
+                    const item = source === 'saved' ? data.saved : data.example;
+                    const layers = item.layers || [];
+
+                    const modalId = 'layersModal';
+                    const existing = document.getElementById(modalId);
+                    if (existing) existing.remove();
+
+                    const rowsHtml = layers.map((layer, idx) => `
+                        <tr>
+                            <td class="text-muted">${layer.position || idx + 1}</td>
+                            <td>${layer.material_name || ''}</td>
+                            <td style="width:140px">
+                                <div class="input-group input-group-sm">
+                                    <input type="number" step="0.1" class="form-control" id="thickness_${idx}" value="${Number(layer.thickness || 0)}">
+                                    <span class="input-group-text">mm</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+
+                    const modalHtml = `
+                        <div class="modal fade" id="${modalId}" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title"><i class="fas fa-layer-group me-2"></i>Edit Layers - ${item.name}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm align-middle">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Material</th>
+                                                        <th>Thickness</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    ${rowsHtml || '<tr><td colspan="3" class="text-center text-muted">No layers to edit</td></tr>'}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="small text-muted">Only thickness can be edited here. Materials and order are shown for context.</div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        <button type="button" class="btn btn-primary" id="saveLayersBtn">
+                                            <i class="fas fa-save me-1"></i> Save
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+
+                    document.body.insertAdjacentHTML('beforeend', modalHtml);
+                    const modal = new bootstrap.Modal(document.getElementById(modalId));
+                    modal.show();
+
+                    document.getElementById('saveLayersBtn').addEventListener('click', async () => {
+                        try {
+                            // Build updated layers: copy originals but replace thickness
+                            const updated = layers.map((layer, idx) => ({
+                                ...layer,
+                                thickness: parseFloat(document.getElementById(`thickness_${idx}`).value || '0')
+                            }));
+                            const updateEndpoint = source === 'saved' ? `/api/admin/saved/${id}/update-layers` : `/api/admin/examples/${id}/update-layers`;
+                            const res = await fetch(`${updateEndpoint}?admin_key=${adminKey}`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ layers: updated })
+                            });
+                            const upd = await res.json();
+                            if (!upd.success) throw new Error(upd.error || 'Update failed');
+                            if (source === 'example' && typeof upd.calculated_u_value !== 'undefined') {
+                                this.showSuccess(`Saved. U-value recalculated: ${upd.calculated_u_value.toFixed(3)} W/m²K`);
+                            } else {
+                                this.showSuccess('Layers saved');
+                            }
+                            modal.hide();
+                            this.loadConstructions();
+                        } catch (err) {
+                            this.showError('Failed to save layers: ' + err.message);
+                        }
+                    });
+                } catch (error) {
+                    this.showError('Failed to open layer editor: ' + error.message);
+                }
+            }
+
+            createConstruction() {
+                // Create new construction modal
+                const modalHtml = `
+                    <div class="modal fade" id="createModal" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">
+                                        <i class="fas fa-plus me-2"></i>
+                                        Create New Construction
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="createForm">
+                                        <div class="mb-3">
+                                            <label for="createName" class="form-label">Name</label>
+                                            <input type="text" class="form-control" id="createName" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="createElementName" class="form-label">Element Name</label>
+                                            <input type="text" class="form-control" id="createElementName" placeholder="VS-01, PL-01, KA-01, etc." required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="createDescription" class="form-label">Description</label>
+                                            <textarea class="form-control" id="createDescription" rows="4" placeholder="Describe the construction layers..." required></textarea>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="makePublic" checked>
+                                            <label class="form-check-label" for="makePublic">
+                                                Make this a public example immediately
+                                            </label>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-success" onclick="adminPanel.saveNew()">
+                                        <i class="fas fa-plus me-1"></i>
+                                        Create Construction
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Remove existing modal if any
+                const existingModal = document.getElementById('createModal');
+                if (existingModal) {
+                    existingModal.remove();
+                }
+                
+                // Add modal to body
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+                
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('createModal'));
+                modal.show();
+            }
+
+            async saveNew() {
+                const name = document.getElementById('createName').value.trim();
+                const elementName = document.getElementById('createElementName').value.trim();
+                const description = document.getElementById('createDescription').value.trim();
+                const makePublic = document.getElementById('makePublic').checked;
+                
+                if (!name || !elementName || !description) {
+                    this.showError('All fields are required');
+                    return;
+                }
+                
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/create?admin_key=${adminKey}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            name: name,
+                            element_name: elementName,
+                            description: description,
+                            make_public: makePublic
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        
+                        // Close modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('createModal'));
+                        modal.hide();
+                        
+                        // Reload constructions
+                        this.loadConstructions();
+                    } else {
+                        this.showError('Failed to create: ' + data.error);
+                    }
+                } catch (error) {
+                    console.error('Error creating construction:', error);
+                    this.showError('Error creating construction: ' + error.message);
+                }
+            }
+
+            filterConstructions() {
+                const statusFilter = document.getElementById('statusFilter').value;
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+                let filtered = this.constructions;
+
+                // Filter by status
+                if (statusFilter !== 'all') {
+                    filtered = filtered.filter(construction => {
+                        switch (statusFilter) {
+                            case 'public':
+                                return construction.is_public_example;
+                            case 'personal':
+                                return construction.is_example && !construction.is_public_example && !construction.is_default;
+                            case 'pending':
+                                return !construction.is_example && !construction.is_public_example && !construction.is_default;
+                            case 'default':
+                                return construction.is_default;
+                            default:
+                                return true;
+                        }
+                    });
+                }
+
+                // Filter by search term
+                if (searchTerm) {
+                    filtered = filtered.filter(construction => 
+                        construction.name.toLowerCase().includes(searchTerm) ||
+                        construction.description.toLowerCase().includes(searchTerm) ||
+                        construction.element_name.toLowerCase().includes(searchTerm)
+                    );
+                }
+
+                this.displayConstructions(filtered);
+            }
+
+            showSuccess(message) {
+                this.showAlert(message, 'success');
+            }
+
+            showError(message) {
+                this.showAlert(message, 'danger');
+            }
+
+            editConstruction(id, name, description, elementName) {
+                // Create edit modal
+                const modalHtml = `
+                    <div class="modal fade" id="editModal" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">
+                                        <i class="fas fa-edit me-2"></i>
+                                        Edit Construction
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="editForm">
+                                        <div class="mb-3">
+                                            <label for="editName" class="form-label">Name</label>
+                                            <input type="text" class="form-control" id="editName" value="${name}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="editElementName" class="form-label">Element Name</label>
+                                            <input type="text" class="form-control" id="editElementName" value="${elementName}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="editDescription" class="form-label">Description</label>
+                                            <textarea class="form-control" id="editDescription" rows="4" required>${description}</textarea>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-primary" onclick="adminPanel.saveEdit('${id}')">
+                                        <i class="fas fa-save me-1"></i>
+                                        Save Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Remove existing modal if any
+                const existingModal = document.getElementById('editModal');
+                if (existingModal) {
+                    existingModal.remove();
+                }
+                
+                // Add modal to body
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+                
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('editModal'));
+                modal.show();
+            }
+
+            async saveEdit(id) {
+                const name = document.getElementById('editName').value.trim();
+                const elementName = document.getElementById('editElementName').value.trim();
+                const description = document.getElementById('editDescription').value.trim();
+                
+                if (!name || !elementName || !description) {
+                    this.showError('All fields are required');
+                    return;
+                }
+                
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/edit/${id}?admin_key=${adminKey}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            name: name,
+                            element_name: elementName,
+                            description: description
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        
+                        // Close modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('editModal'));
+                        modal.hide();
+                        
+                        // Reload constructions
+                        this.loadConstructions();
+                    } else {
+                        this.showError('Failed to save: ' + data.error);
+                    }
+                } catch (error) {
+                    console.error('Error saving construction:', error);
+                    this.showError('Error saving construction: ' + error.message);
+                }
+            }
+
+            // Material Management Functions
+            async loadMaterials() {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    // Load unified materials list (core + custom defaults + user materials)
+                    const [allMaterialsResponse, userMaterialsResponse] = await Promise.all([
+                        fetch(`/api/admin/materials?admin_key=${adminKey}`),
+                        fetch(`/api/admin/materials/users?admin_key=${adminKey}`)
+                    ]);
+                    
+                    const allMaterialsData = await allMaterialsResponse.json();
+                    const userMaterialsData = await userMaterialsResponse.json();
+                    
+                    if (allMaterialsData.success && userMaterialsData.success) {
+                        // Separate core materials from custom defaults
+                        this.coreMaterials = allMaterialsData.materials.filter(m => m.is_core);
+                        this.defaultMaterials = allMaterialsData.materials.filter(m => !m.is_core);
+                        this.userMaterials = userMaterialsData.materials;
+                        
+                        this.updateMaterialStats();
+                        this.displayMaterials();
+                    } else {
+                        throw new Error('Failed to load materials');
+                    }
+                } catch (error) {
+                    console.error('Error loading materials:', error);
+                    this.showError('Failed to load materials: ' + error.message);
+                }
+            }
+
+            updateMaterialStats() {
+                const totalCore = this.coreMaterials?.length || 0;
+                const totalDefault = this.defaultMaterials?.length || 0;
+                const totalUser = this.userMaterials?.length || 0;
+                const publicUser = this.userMaterials?.filter(m => m.is_public).length || 0;
+                
+                document.getElementById('totalMaterials').textContent = totalCore + totalDefault + totalUser;
+                document.getElementById('defaultMaterials').textContent = totalCore + totalDefault;
+                document.getElementById('publicMaterials').textContent = publicUser;
+                document.getElementById('userMaterials').textContent = totalUser;
+            }
+
+            displayMaterials() {
+                const allMaterials = [
+                    ...(this.coreMaterials || []).map(m => ({...m, type: 'core'})),
+                    ...(this.defaultMaterials || []).map(m => ({...m, type: 'default'})),
+                    ...(this.userMaterials || []).map(m => ({...m, type: 'user'}))
+                ];
+                
+                this.filterMaterials(allMaterials);
+            }
+
+            filterMaterials(materials = null) {
+                if (!materials) {
+                    materials = [
+                        ...(this.coreMaterials || []).map(m => ({...m, type: 'core'})),
+                        ...(this.defaultMaterials || []).map(m => ({...m, type: 'default'})),
+                        ...(this.userMaterials || []).map(m => ({...m, type: 'user'}))
+                    ];
+                }
+
+                const statusFilter = document.getElementById('materialStatusFilter')?.value || 'all';
+                const typeFilter = document.getElementById('materialTypeFilter')?.value || 'all';
+                const searchQuery = document.getElementById('materialSearchInput')?.value.toLowerCase() || '';
+
+                let filtered = materials.filter(material => {
+                    // Status filter
+                    if (statusFilter !== 'all') {
+                        if (statusFilter === 'default' && material.type !== 'core' && material.type !== 'default') return false;
+                        if (statusFilter === 'public' && (!material.is_public || material.type !== 'user')) return false;
+                        if (statusFilter === 'user' && material.type !== 'user') return false;
+                        if (statusFilter === 'pending' && (material.is_public || material.type !== 'user')) return false;
+                    }
+
+                    // Type filter
+                    if (typeFilter !== 'all' && material.material_type !== typeFilter) return false;
+
+                    // Search filter
+                    if (searchQuery && !material.name.toLowerCase().includes(searchQuery)) return false;
+
+                    return true;
+                });
+
+                this.renderMaterials(filtered);
+            }
+
+            renderMaterials(materials) {
+                const container = document.getElementById('materialsList');
+                
+                if (materials.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center p-4">
+                            <i class="fas fa-cube fa-3x text-muted mb-3"></i>
+                            <h5>No materials found</h5>
+                            <p class="text-muted">No materials match the current filters.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const materialsHTML = materials.map(material => `
+                    <div class="card mb-3 ${this.getMaterialCardClass(material)}">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-start justify-content-between mb-2">
+                                        <h5 class="card-title mb-0">${material.name}</h5>
+                                        <div class="d-flex gap-1">
+                                            ${this.getMaterialStatusBadges(material)}
+                                        </div>
+                                    </div>
+                                    <p class="card-text text-muted mb-2">
+                                        <strong>Type:</strong> ${material.material_type} | 
+                                        <strong>Density:</strong> ${material.density} kg/m³ |
+                                        <strong>Thermal Conductivity:</strong> ${material.thermal_conductivity} W/mK
+                                    </p>
+                                    <p class="card-text">${material.description || 'No description'}</p>
+                                    ${material.promoted_at ? `
+                                        <p class="card-text">
+                                            <small class="text-success">
+                                                <i class="fas fa-check-circle me-1"></i>
+                                                Promoted on ${new Date(material.promoted_at).toLocaleDateString()}
+                                            </small>
+                                        </p>
+                                    ` : ''}
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-grid gap-2">
+                                        ${this.getMaterialActionButtons(material)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = materialsHTML;
+            }
+
+            getMaterialCardClass(material) {
+                if (material.type === 'core') return 'border-info';
+                if (material.type === 'default') return 'border-success';
+                if (material.is_public) return 'border-primary';
+                return 'border-secondary';
+            }
+
+            getMaterialStatusBadges(material) {
+                const badges = [];
+                
+                if (material.type === 'core') {
+                    badges.push('<span class="badge bg-info">Core Material</span>');
+                } else if (material.type === 'default') {
+                    badges.push('<span class="badge bg-success">Custom Default</span>');
+                    if (material.is_hidden) {
+                        badges.push('<span class="badge bg-warning">Hidden</span>');
+                    }
+                } else {
+                    if (material.is_public) {
+                        badges.push('<span class="badge bg-primary">Public</span>');
+                    } else {
+                        badges.push('<span class="badge bg-secondary">User Created</span>');
+                    }
+                }
+
+                return badges.join(' ');
+            }
+
+            getMaterialActionButtons(material) {
+                const buttons = [];
+                const urlParams = new URLSearchParams(window.location.search);
+                const adminKey = urlParams.get('admin_key') || 'admin123';
+
+                // Single Edit button per material type (generic handler routes appropriately)
+                buttons.push(`
+                    <button class="btn btn-primary btn-sm" onclick="adminPanel.editMaterial('${material.id}', '${material.type}')">
+                        <i class="fas fa-edit me-1"></i>Edit
+                    </button>
+                `);
+
+                if (material.type === 'core') {
+                    // Core materials can be hidden/shown
+                    const hideShowText = material.is_hidden ? 'Show' : 'Hide';
+                    const hideShowIcon = material.is_hidden ? 'fa-eye' : 'fa-eye-slash';
+                    const hideShowClass = material.is_hidden ? 'btn-success' : 'btn-warning';
+                    
+                    buttons.push(`
+                        <button class="btn ${hideShowClass} btn-sm ms-1" onclick="adminPanel.toggleCoreMaterialVisibility('${material.id}', ${material.is_hidden})">
+                            <i class="fas ${hideShowIcon} me-1"></i>${hideShowText}
+                        </button>
+                    `);
+                    buttons.push(`
+                        <span class="badge bg-info ms-1">
+                            <i class="fas fa-info-circle me-1"></i>Core Material
+                        </span>
+                    `);
+                    // Provide a Delete action for core that hides it (acts as delete)
+                    if (!material.is_hidden) {
+                        buttons.push(`
+                            <button class="btn btn-outline-danger btn-sm ms-1" onclick="adminPanel.deleteCoreMaterial('${material.id}', ${material.is_hidden})">
+                                <i class="fas fa-trash me-1"></i>Delete
+                            </button>
+                        `);
+                    }
+                } else if (material.type === 'default') {
+                    // Custom default material actions
+                    // Edit is already provided above via editMaterial()
+                    
+                    const hideShowText = material.is_hidden ? 'Show' : 'Hide';
+                    const hideShowIcon = material.is_hidden ? 'eye' : 'eye-slash';
+                    buttons.push(`
+                        <button class="btn btn-outline-warning btn-sm" 
+                                onclick="adminPanel.toggleDefaultMaterialVisibility(${material.id}, ${!material.is_hidden})">
+                            <i class="fas fa-${hideShowIcon} me-1"></i>${hideShowText}
+                        </button>
+                    `);
+                    
+                    buttons.push(`
+                        <button class="btn btn-outline-secondary btn-sm" 
+                                onclick="adminPanel.demoteDefaultMaterialToUser(${material.id})">
+                            <i class="fas fa-user-minus me-1"></i>Demote to User
+                        </button>
+                    `);
+
+                    buttons.push(`
+                        <button class="btn btn-outline-danger btn-sm" 
+                                onclick="adminPanel.deleteDefaultMaterial(${material.id})">
+                            <i class="fas fa-trash me-1"></i>Delete
+                        </button>
+                    `);
+                } else {
+                    // User material actions
+                    if (!material.is_public) {
+                        buttons.push(`
+                            <button class="btn btn-success btn-sm" 
+                                    onclick="adminPanel.promoteUserMaterialToDefault(${material.id})">
+                                <i class="fas fa-level-up-alt me-1"></i>Promote to Default
+                            </button>
+                        `);
+                    } else {
+                        buttons.push(`
+                            <button class="btn btn-outline-secondary btn-sm" 
+                                    onclick="adminPanel.demoteUserMaterial(${material.id})">
+                                <i class="fas fa-star-o me-1"></i>Remove from Public
+                            </button>
+                        `);
+                    }
+                    
+                    buttons.push(`
+                        <button class="btn btn-outline-danger btn-sm" 
+                                onclick="adminPanel.deleteUserMaterial(${material.id})">
+                            <i class="fas fa-trash me-1"></i>Delete
+                        </button>
+                    `);
+                }
+
+                return buttons.join('');
+            }
+
+            async deleteCoreMaterial(materialId, isHidden) {
+                if (isHidden) {
+                    this.showSuccess('This core material is already hidden (treated as deleted).');
+                    return;
+                }
+                if (!confirm('This will hide the core material from all users (acts like delete). Continue?')) return;
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    // Toggling visibility on a visible core will hide it
+                    const response = await fetch(`/api/admin/materials/core/${materialId}/toggle-visibility?admin_key=${adminKey}`, { method: 'POST' });
+                    const data = await response.json();
+                    if (data.success) {
+                        this.showSuccess('Core material hidden.');
+                        this.loadMaterials();
+                    } else {
+                        this.showError(data.error || 'Failed to hide core material');
+                    }
+                } catch (e) {
+                    this.showError('Error hiding core material: ' + e.message);
+                }
+            }
+
+            async promoteUserMaterialToDefault(materialId) {
+                if (!confirm('Promote this user material to Default materials?')) return;
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    const response = await fetch(`/api/admin/materials/promote-to-default/${materialId}?admin_key=${adminKey}`, { method: 'POST' });
+                    const data = await response.json();
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError(data.error || 'Promote failed');
+                    }
+                } catch (e) {
+                    this.showError('Failed to promote material: ' + e.message);
+                }
+            }
+
+            async demoteDefaultMaterialToUser(materialId) {
+                if (!confirm('Demote this default material to a user material?')) return;
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    const response = await fetch(`/api/admin/materials/demote-to-user/${materialId}?admin_key=${adminKey}`, { method: 'POST' });
+                    const data = await response.json();
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError(data.error || 'Demote failed');
+                    }
+                } catch (e) {
+                    this.showError('Failed to demote material: ' + e.message);
+                }
+            }
+
+            async promoteUserMaterial(materialId) {
+                if (!confirm('Promote this material to public use?')) return;
+                
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/materials/promote/${materialId}?admin_key=${adminKey}`, {
+                        method: 'POST'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    console.error('Error promoting material:', error);
+                    this.showError('Failed to promote material');
+                }
+            }
+
+            async demoteUserMaterial(materialId) {
+                if (!confirm('Remove this material from public use?')) return;
+                
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/materials/demote/${materialId}?admin_key=${adminKey}`, {
+                        method: 'POST'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    console.error('Error demoting material:', error);
+                    this.showError('Failed to demote material');
+                }
+            }
+
+            async deleteUserMaterial(materialId) {
+                if (!confirm('Are you sure you want to delete this user material? This action cannot be undone.')) return;
+                
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/materials/delete/${materialId}?admin_key=${adminKey}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    console.error('Error deleting material:', error);
+                    this.showError('Failed to delete material');
+                }
+            }
+
+            async toggleDefaultMaterialVisibility(materialId, hide) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/materials/hide/${materialId}?admin_key=${adminKey}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ hide: hide })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    console.error('Error toggling material visibility:', error);
+                    this.showError('Failed to toggle material visibility');
+                }
+            }
+
+            async deleteDefaultMaterial(materialId) {
+                if (!confirm('Are you sure you want to delete this default material? This action cannot be undone.')) return;
+                
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/materials/default/${materialId}?admin_key=${adminKey}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    console.error('Error deleting default material:', error);
+                    this.showError('Failed to delete default material');
+                }
+            }
+
+            async editDefaultMaterial(materialId) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/materials/default/${materialId}/edit?admin_key=${adminKey}`);
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        const material = data.material;
+                        
+                        // Simple prompt-based editing (could be enhanced with a modal)
+                        const name = prompt('Enter material name:', material.name);
+                        if (!name) return;
+                        
+                        const type = prompt('Enter material type:', material.material_type);
+                        if (!type) return;
+                        
+                        const density = parseFloat(prompt('Enter density (kg/m³):', material.density));
+                        if (isNaN(density)) return;
+                        
+                        const thermalConductivity = parseFloat(prompt('Enter thermal conductivity (W/mK):', material.thermal_conductivity));
+                        if (isNaN(thermalConductivity)) return;
+                        
+                        // Update the material with new values
+                        this.updateDefaultMaterial(materialId, {
+                            name: name,
+                            material_type: type,
+                            density: density,
+                            thermal_conductivity: thermalConductivity,
+                            description: prompt('Enter description (optional):', material.description) || ''
+                        });
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    console.error('Error editing default material:', error);
+                    this.showError('Failed to edit default material');
+                }
+            }
+
+            async updateDefaultMaterial(materialId, data) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/materials/default/${materialId}?admin_key=${adminKey}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.showSuccess(result.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError(result.error);
+                    }
+                } catch (error) {
+                    console.error('Error updating default material:', error);
+                    this.showError('Failed to update default material');
+                }
+            }
+
+            createDefaultMaterial() {
+                // For now, just show a simple prompt - could be enhanced with a modal
+                const name = prompt('Enter material name:');
+                if (!name) return;
+                
+                const type = prompt('Enter material type (concrete, insulation, steel, wood, etc.):');
+                if (!type) return;
+                
+                const density = parseFloat(prompt('Enter density (kg/m³):'));
+                if (isNaN(density)) return;
+                
+                const thermalConductivity = parseFloat(prompt('Enter thermal conductivity (W/mK):'));
+                if (isNaN(thermalConductivity)) return;
+                
+                this.submitDefaultMaterial({
+                    name: name,
+                    material_type: type,
+                    density: density,
+                    thermal_conductivity: thermalConductivity,
+                    description: prompt('Enter description (optional):') || ''
+                });
+            }
+
+            async submitDefaultMaterial(data) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/materials/create?admin_key=${adminKey}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.showSuccess(result.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError(result.error);
+                    }
+                } catch (error) {
+                    console.error('Error creating material:', error);
+                    this.showError('Failed to create material');
+                }
+            }
+
+            showAlert(message, type) {
+                const alert = document.createElement('div');
+                alert.className = `alert alert-${type} alert-dismissible fade show`;
+                alert.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                document.body.insertBefore(alert, document.body.firstChild);
+                
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.remove();
+                    }
+                }, 5000);
+            }
+
+            // Material editing functions
+            async editMaterial(materialId, materialType) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    let endpoint;
+                    if (materialType === 'core') {
+                        endpoint = `/api/admin/materials/core/${materialId}/edit?admin_key=${adminKey}`;
+                    } else {
+                        endpoint = `/api/admin/materials/default/${materialId}/edit?admin_key=${adminKey}`;
+                    }
+                    
+                    const response = await fetch(endpoint);
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showEditMaterialModal(data.material, materialType);
+                    } else {
+                        this.showError('Failed to load material: ' + data.error);
+                    }
+                } catch (error) {
+                    console.error('Error loading material:', error);
+                    this.showError('Failed to load material: ' + error.message);
+                }
+            }
+
+            showEditMaterialModal(material, materialType) {
+                const modalHtml = `
+                    <div class="modal fade" id="editMaterialModal" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">
+                                        <i class="fas fa-edit me-2"></i>
+                                        Edit Material: ${material.name}
+                                        ${materialType === 'core' ? '<span class="badge bg-info ms-2">Core Material</span>' : ''}
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="editMaterialForm">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editName" class="form-label">Material Name</label>
+                                                    <input type="text" class="form-control" id="editName" value="${material.name}" ${materialType === 'core' ? 'readonly' : ''}>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editMaterialType" class="form-label">Material Type</label>
+                                                    <select class="form-select" id="editMaterialType">
+                                                        <option value="concrete" ${material.material_type === 'concrete' ? 'selected' : ''}>Concrete</option>
+                                                        <option value="insulation" ${material.material_type === 'insulation' ? 'selected' : ''}>Insulation</option>
+                                                        <option value="steel" ${material.material_type === 'steel' ? 'selected' : ''}>Steel</option>
+                                                        <option value="timber" ${material.material_type === 'timber' ? 'selected' : ''}>Timber</option>
+                                                        <option value="masonry" ${material.material_type === 'masonry' ? 'selected' : ''}>Masonry</option>
+                                                        <option value="finish" ${material.material_type === 'finish' ? 'selected' : ''}>Finish</option>
+                                                        <option value="membrane" ${material.material_type === 'membrane' ? 'selected' : ''}>Membrane</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editDensity" class="form-label">Density (kg/m³)</label>
+                                                    <input type="number" class="form-control" id="editDensity" value="${material.density}" step="0.1">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editThermalConductivity" class="form-label">Thermal Conductivity (W/mK)</label>
+                                                    <input type="number" class="form-control" id="editThermalConductivity" value="${material.thermal_conductivity}" step="0.001">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editFireResistance" class="form-label">Fire Resistance (min/mm)</label>
+                                                    <input type="number" class="form-control" id="editFireResistance" value="${material.fire_resistance_per_mm}" step="0.01">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editHatchPattern" class="form-label">Hatch Pattern</label>
+                                                    <select class="form-select" id="editHatchPattern">
+                                                        <option value="ANSI31" ${material.hatch_pattern === 'ANSI31' ? 'selected' : ''}>ANSI31 (Concrete)</option>
+                                                        <option value="ANSI32" ${material.hatch_pattern === 'ANSI32' ? 'selected' : ''}>ANSI32 (Wood)</option>
+                                                        <option value="BRICK" ${material.hatch_pattern === 'BRICK' ? 'selected' : ''}>BRICK</option>
+                                                        <option value="DOTS" ${material.hatch_pattern === 'DOTS' ? 'selected' : ''}>DOTS</option>
+                                                        <option value="LINE" ${material.hatch_pattern === 'LINE' ? 'selected' : ''}>LINE</option>
+                                                        <option value="SOLID" ${material.hatch_pattern === 'SOLID' ? 'selected' : ''}>SOLID</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="editDescription" class="form-label">Description</label>
+                                            <textarea class="form-control" id="editDescription" rows="2">${material.description || ''}</textarea>
+                                        </div>
+                                        <h6 class="text-success mb-3"><i class="fas fa-leaf me-1"></i>Environmental Impact (CO₂ kg/m²)</h6>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editCo2Production" class="form-label">Production (A1-A3)</label>
+                                                    <input type="number" class="form-control" id="editCo2Production" value="${material.co2_production}" step="0.001">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editCo2Transport" class="form-label">Transport (A4)</label>
+                                                    <input type="number" class="form-control" id="editCo2Transport" value="${material.co2_transport}" step="0.001">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editCo2Installation" class="form-label">Installation (A5)</label>
+                                                    <input type="number" class="form-control" id="editCo2Installation" value="${material.co2_installation}" step="0.001">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editCo2EndOfLife" class="form-label">End of Life (C1-C4)</label>
+                                                    <input type="number" class="form-control" id="editCo2EndOfLife" value="${material.co2_end_of_life}" step="0.001">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editRecyclability" class="form-label">Recyclability</label>
+                                                    <select class="form-select" id="editRecyclability">
+                                                        <option value="Low" ${material.recyclability === 'Low' ? 'selected' : ''}>Low</option>
+                                                        <option value="Medium" ${material.recyclability === 'Medium' ? 'selected' : ''}>Medium</option>
+                                                        <option value="High" ${material.recyclability === 'High' ? 'selected' : ''}>High</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="editLifespan" class="form-label">Lifespan (years)</label>
+                                                    <input type="number" class="form-control" id="editLifespan" value="${material.lifespan}" min="1">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-primary" onclick="adminPanel.saveMaterial('${material.id}', '${materialType}')">
+                                        <i class="fas fa-save me-1"></i>Update Material
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Remove existing modal if any
+                const existingModal = document.getElementById('editMaterialModal');
+                if (existingModal) {
+                    existingModal.remove();
+                }
+                
+                // Add modal to page
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+                
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('editMaterialModal'));
+                modal.show();
+            }
+
+            async saveMaterial(materialId, materialType) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const formData = {
+                        material_type: document.getElementById('editMaterialType').value,
+                        density: parseFloat(document.getElementById('editDensity').value),
+                        thermal_conductivity: parseFloat(document.getElementById('editThermalConductivity').value),
+                        fire_resistance_per_mm: parseFloat(document.getElementById('editFireResistance').value),
+                        hatch_pattern: document.getElementById('editHatchPattern').value,
+                        description: document.getElementById('editDescription').value,
+                        co2_production: parseFloat(document.getElementById('editCo2Production').value),
+                        co2_transport: parseFloat(document.getElementById('editCo2Transport').value),
+                        co2_installation: parseFloat(document.getElementById('editCo2Installation').value),
+                        co2_end_of_life: parseFloat(document.getElementById('editCo2EndOfLife').value),
+                        recyclability: document.getElementById('editRecyclability').value,
+                        lifespan: parseInt(document.getElementById('editLifespan').value)
+                    };
+                    
+                    // Calculate total CO2 factor
+                    formData.co2_factor = formData.co2_production + formData.co2_transport + formData.co2_installation + formData.co2_end_of_life;
+                    
+                    let endpoint;
+                    if (materialType === 'core') {
+                        endpoint = `/api/admin/materials/core/${materialId}?admin_key=${adminKey}`;
+                    } else {
+                        endpoint = `/api/admin/materials/default/${materialId}?admin_key=${adminKey}`;
+                    }
+                    
+                    const response = await fetch(endpoint, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        
+                        // Close modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('editMaterialModal'));
+                        modal.hide();
+                        
+                        // Reload materials
+                        this.loadMaterials();
+                    } else {
+                        this.showError('Failed to update material: ' + data.error);
+                    }
+                } catch (error) {
+                    console.error('Error updating material:', error);
+                    this.showError('Failed to update material: ' + error.message);
+                }
+            }
+
+            async toggleCoreMaterialVisibility(materialId, currentlyHidden) {
+                try {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const adminKey = urlParams.get('admin_key') || 'admin123';
+                    
+                    const response = await fetch(`/api/admin/materials/core/${materialId}/toggle-visibility?admin_key=${adminKey}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message);
+                        this.loadMaterials();
+                    } else {
+                        this.showError('Failed to toggle visibility: ' + data.error);
+                    }
+                } catch (error) {
+                    console.error('Error toggling visibility:', error);
+                    this.showError('Failed to toggle visibility: ' + error.message);
+                }
+            }
+
+            showSuccess(message) {
+                this.showAlert(message, 'success');
+            }
+            
+            showError(message) {
+                this.showAlert(message, 'danger');
+            }
+        }
+
+        // Initialize admin panel
+        const adminPanel = new AdminPanel();
+    </script>
+</body>
+</html>

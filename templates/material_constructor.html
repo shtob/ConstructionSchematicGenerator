@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construction Design Tool - Material-Based</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    <style>
+        /* Lightweight tweaks for the new library section */
+        #construction-list .list-group-item { cursor: pointer; }
+        #construction-preview svg { width: 100%; height: auto; }
+        /* Builder modal usability */
+        @media (min-width: 1400px) {
+            .modal-xxl { max-width: 1320px; }
+        }
+        .assembly-editor-row .form-label { font-size: 0.875rem; }
+        .assembly-editor-row .form-text { font-size: 0.75rem; }
+        .assembly-editor-row .form-check-label { font-size: 0.8rem; }
+        .assembly-editor-row .row.g-2 > [class^="col"] { min-width: 200px; }
+        .construction-layers .construction-layer { padding-bottom: 0.25rem; }
+        .construction-layers .layer-actions .btn { white-space: nowrap; }
+        .construction-layers .layer-details { min-width: 280px; }
+        .construction-layers .layer-specs { flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Toolbar: Library controls (top-most) -->
+        <div class="row py-2 border-bottom mb-2">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <div class="fw-semibold">Construction Type Library</div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-muted small" title="Projects are scoped to your current browser session on this server. Use the same browser to see them again.">
+                        Session-scoped projects
+                    </div>
+                    <button id="btnMyLibrary" class="btn btn-outline-secondary btn-sm" title="Manage my projects and saved constructions">
+                        <i class="fas fa-home me-1"></i> My Library
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    <!-- Library row: examples list (left) + preview (right) -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Construction examples</h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="librarySourceSelect" class="small text-muted mb-0">Source</label>
+                            <select id="librarySourceSelect" class="form-select form-select-sm" style="min-width: 220px;"></select>
+                        </div>
+                    </div>
+                    <div class="card-body" style="max-height: 520px; overflow-y: auto;">
+                        <div id="constructionExamplesTop" class="construction-examples"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Preview</h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="small text-muted" id="preview-meta"></div>
+                            <button id="btnLoadIntoBuilder" class="btn btn-sm btn-primary" disabled title="Open this construction in the builder">Open in Construction builder</button>
+                        </div>
+                    </div>
+                        <div class="card-body d-flex flex-column" style="min-height: 420px;">
+                            <div id="construction-preview" class="text-center text-muted" style="min-height: 360px;">
+                                <div class="py-5">Select a construction on the left to preview</div>
+                            </div>
+                        <div class="mt-3 d-flex gap-2 justify-content-end">
+                            <button type="button" class="btn btn-success btn-sm" id="downloadDwgBtn" onclick="downloadDwg()">
+                                <i class="fas fa-download me-2"></i>Download DWG
+                            </button>
+                            <button type="button" class="btn btn-info btn-sm" id="downloadPdfBtn" onclick="downloadPdf()">
+                                <i class="fas fa-file-pdf me-2"></i>Download PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <!-- Top Row: Material Catalogue (50%) + Construction Builder (50%) [hidden; reused in modal] -->
+    <div id="builderAnchor"></div>
+    <div id="builderRow" class="row mb-4 d-none">
+            <!-- Material Selection Panel -->
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cubes me-2"></i>Material Catalogue</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Search Materials -->
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="materialSearch" 
+                                   placeholder="Search materials..." onkeyup="filterMaterials()">
+                        </div>
+                        
+                        <!-- Material Categories -->
+                        <div class="mb-3">
+                            <select class="form-select" id="materialCategory" onchange="filterMaterials()">
+                                <option value="">All Categories</option>
+                                <option value="concrete">Concrete</option>
+                                <option value="insulation">Insulation</option>
+                                <option value="masonry">Masonry</option>
+                                <option value="steel">Steel</option>
+                                <option value="timber">Timber</option>
+                                <option value="finish">Finish</option>
+                                <option value="membrane">Membrane</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Add Material Button -->
+                        <div class="mb-3">
+                            <button class="btn btn-success btn-sm w-100" onclick="materialConstructor.openMaterialCreator()">
+                                <i class="fas fa-plus me-2"></i>Create New Material
+                            </button>
+                        </div>
+                        
+                        <!-- Materials List - 3 columns -->
+                        <div id="materialsList" class="materials-grid-3col" style="max-height: 500px; overflow-y: auto;">
+                            <!-- Materials will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Construction Builder -->
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-layer-group me-2"></i>Construction Builder</h5>
+                        <button class="btn btn-outline-danger btn-sm" onclick="clearConstruction()" title="Clear all layers">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <!-- Hidden meta (kept for compatibility with backend/JS) -->
+                        <input type="hidden" id="elementName" value="VS-01">
+                        <input type="hidden" id="area" value="100">
+
+                        <!-- Estonian Construction Presets removed from builder to avoid duplication with main window -->
+
+                        <!-- Construction Layers (Bottom half) -->
+                        <div class="mb-3">
+                            <div class="row g-2 align-items-center mb-2">
+                                <div class="col-md-8">
+                                    <div class="d-flex flex-wrap align-items-center gap-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <label for="markerField" class="form-label mb-0">Marker</label>
+                                            <input type="text" class="form-control" id="markerField" placeholder="VS-01" style="width: 120px;" aria-label="Marker (short code like VS-01)">
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 240px;">
+                                            <label for="labelField" class="form-label mb-0">Label</label>
+                                            <input type="text" class="form-control" id="labelField" placeholder="Construction Short Description" aria-label="Label (long description)">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                                    <label class="form-label mb-0">Layers (Inside → Outside)</label>
+                                </div>
+                            </div>
+                            <div id="constructionLayers" class="construction-layers" style="max-height: 500px; overflow-y: auto;">
+                                <div class="empty-state text-center text-muted py-4">
+                                    <i class="fas fa-plus-circle fa-2x mb-2"></i>
+                                    <p>Click materials from the catalogue to add layers</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Generate button removed: we now use Save and Load to preview in the builder modal -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    <!-- Bottom Row: Building Configurator (hidden for now) -->
+    <div class="row d-none">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        <h5 class="mb-0"><i class="fas fa-city me-2"></i>Building Configurator</h5>
+                        <div class="d-flex gap-3 align-items-center flex-wrap">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Mode switch">
+                                <button id="bcModeHeatBtn" type="button" class="btn btn-primary" onclick="materialConstructor.setBuildingMode('heat')" title="U-based heat loss (exterior elements only)">Heat loss</button>
+                                <button id="bcModeCO2Btn" type="button" class="btn btn-outline-primary" onclick="materialConstructor.setBuildingMode('co2')" title="CO₂ totals (include interiors)">CO₂</button>
+                            </div>
+                            <div class="input-group input-group-sm" style="width: 200px;">
+                                <span class="input-group-text">Area (m²)</span>
+                                <input id="bcAddArea" type="number" class="form-control" value="10" min="0" step="0.1" />
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="materialConstructor.addCurrentToBuilding()" title="Add the current builder layers as an item">
+                                <i class="fas fa-plus me-1"></i>Add current construction
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle">
+                                <thead>
+                                    <tr>
+                                    <div class="card-body d-flex flex-column" style="min-height: 420px;">
+                                        <div id="construction-preview" class="text-center text-muted" style="min-height: 360px;">
+                                            <div class="py-5">Select a construction on the left to preview</div>
+                                        </div>
+                                    </tr>
+                                </thead>
+                                <tbody id="buildingConfigBody">
+                                    <tr class="text-muted" id="bcEmptyRow">
+                                        <td colspan="8" class="text-center py-3">
+                                            <i class="fas fa-layer-group me-2"></i>No items yet. Click a preset's + button or "Add current construction".
+                                        </td>
+                                    </tr>
+                                        <th class="text-end">Totals</th>
+                                        <th></th>
+                                        <th class="text-end"><span id="bcTotalArea">0</span></th>
+                                        <th class="text-end col-heat"><span id="bcTotalUAvg"></span></th>
+                                        <th class="text-end col-heat"><span id="bcTotalUA">0.0</span></th>
+                                        <th class="text-end col-co2"></th>
+                                        <th class="text-end col-co2"><span id="bcTotalCO2">0.0</span></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                            <div class="small text-muted">In Heat loss mode, only rows marked Ext are included in totals. In CO₂ mode, all rows are included.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+
+        <!-- New Construction Modal (embeds builder) -->
+        <div class="modal fade" id="constructionCreateModal" tabindex="-1">
+            <div class="modal-dialog modal-fullscreen-lg-down modal-xxl">
+                <div class="modal-content" style="height: 85vh;">
+                    <div class="modal-header align-items-center">
+                        <!-- No heading; close button only -->
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body" style="overflow: auto;">
+                        <div id="builderEmbed" class="mb-3">
+                            <div class="text-muted">Loading builder…</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer d-flex flex-wrap gap-2 align-items-center">
+                        <select id="projectSelect" class="form-select" style="max-width: 280px;"></select>
+                        <button class="btn btn-outline-secondary btn-sm" id="btnNewProjectInline"><i class="fas fa-plus me-1"></i>New project</button>
+
+                        <div class="form-check ms-2">
+                            <input class="form-check-input" type="checkbox" id="chkSaveAsCopy">
+                            <label class="form-check-label" for="chkSaveAsCopy">Save as copy</label>
+                        </div>
+
+                        <div class="ms-3 small" id="markerError" style="color: var(--danger-color); display:none;">
+                            <i class="fas fa-exclamation-triangle me-1"></i>Marker already in use in this project
+                        </div>
+
+                        <div class="ms-auto d-flex gap-2">
+                            <button class="btn btn-primary" id="btnSaveAndLoadPreview"><i class="fas fa-eye me-1"></i>Save and Load to preview</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Library Modal -->
+        <div class="modal fade" id="myLibraryModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-home me-2"></i>My Library</h5>
+                        <div class="ms-auto d-flex align-items-center gap-2">
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info py-2 small">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Projects and saved constructions are tied to this browser session. If you use a different browser or clear cookies, your library will appear empty for the new session.
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="fw-semibold">Projects</div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="btn btn-outline-secondary btn-sm" id="btnCreateProject"><i class="fas fa-plus me-1"></i>New project</button>
+                            </div>
+                        </div>
+                        <div id="libraryProjects"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Thickness Input Modal -->
+        <div class="modal fade" id="thicknessModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add Material Layer</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="material-info mb-3">
+                            <h6 id="selectedMaterialName">Material Name</h6>
+                            <p id="selectedMaterialDescription" class="text-muted small">Description</p>
+                        </div>
+                        <div class="mb-3">
+                            <label for="materialThickness" class="form-label">Thickness (mm)</label>
+                            <input type="number" class="form-control" id="materialThickness" min="0" step="1" value="100">
+                            <div class="form-text">Enter 0 for membranes/barriers without thickness</div>
+                        </div>
+                        <!-- Removed concrete-specific strength/reinforcement UI from thickness modal -->
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="addMaterialToConstruction()">
+                            <i class="fas fa-plus me-2"></i>Add Layer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        
+        <!-- Material Creator Modal -->
+        <div class="modal fade" id="materialCreatorModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-plus-circle me-2"></i>Create New Material
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form id="materialCreatorForm">
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="materialName" class="form-label">Material Name *</label>
+                                        <input type="text" class="form-control" id="materialName" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="materialType" class="form-label">Material Type *</label>
+                                        <select class="form-select" id="materialType" required onchange="materialConstructor.updateFieldVisibility(this.value); materialConstructor.loadFunctionDefaults(this.value);">
+                                            <option value="">Select type...</option>
+                                            <option value="concrete">Concrete</option>
+                                            <option value="insulation">Insulation</option>
+                                            <option value="steel">Steel</option>
+                                            <option value="timber">Timber/Wood</option>
+                                            <option value="finish">Finish</option>
+                                            <option value="membrane">Membrane/Barrier</option>
+                                            <option value="masonry">Masonry</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="materialDensity" class="form-label">Density (kg/m³) *</label>
+                                        <input type="number" class="form-control" id="materialDensity" required min="1" step="0.1">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="materialThermalConductivity" class="form-label">Thermal Conductivity (W/mK) *</label>
+                                        <input type="number" class="form-control" id="materialThermalConductivity" required min="0" step="0.001">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <!-- Type-specific fields -->
+                                    <div class="mb-3" id="materialEnvironmentalClassRow">
+                                        <label for="materialEnvironmentalClass" class="form-label">Environmental Class</label>
+                                        <select class="form-select" id="materialEnvironmentalClass">
+                                            <option value="">Select class...</option>
+                                            <option value="XC1">XC1 - Dry or permanently wet</option>
+                                            <option value="XC2">XC2 - Wet, rarely dry</option>
+                                            <option value="XC3">XC3 - Moderate humidity</option>
+                                            <option value="XC4">XC4 - Cyclic wet and dry</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3" id="materialQualityClassRow">
+                                        <label for="materialQualityClass" class="form-label">Quality/Strength Class</label>
+                                        <select class="form-select" id="materialQualityClass">
+                                            <option value="">Select class...</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3" id="materialReinforcementRow">
+                                        <label for="materialReinforcement" class="form-label">Reinforcement</label>
+                                        <select class="form-select" id="materialReinforcement">
+                                            <option value="0">0% (armeerimata)</option>
+                                            <option value="0.01">1% (armeeritud)</option>
+                                            <option value="0.02">2% (armeeritud)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="materialLifespan" class="form-label">Lifespan (years)</label>
+                                        <input type="number" class="form-control" id="materialLifespan" min="1" max="200" value="50">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="materialRecyclability" class="form-label">Recyclability</label>
+                                        <select class="form-select" id="materialRecyclability">
+                                            <option value="High">High</option>
+                                            <option value="Medium">Medium</option>
+                                            <option value="Low">Low</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label for="materialDescription" class="form-label">Description</label>
+                                        <textarea class="form-control" id="materialDescription" rows="2"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Environmental Impact Fields -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <h6 class="text-muted">Environmental Impact (CO₂ factors)</h6>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="materialCO2Production" class="form-label">Production (kg CO₂/kg)</label>
+                                        <input type="number" class="form-control" id="materialCO2Production" step="0.001" value="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="materialCO2Transport" class="form-label">Transport (kg CO₂/kg)</label>
+                                        <input type="number" class="form-control" id="materialCO2Transport" step="0.001" value="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="materialCO2Installation" class="form-label">Installation (kg CO₂/kg)</label>
+                                        <input type="number" class="form-control" id="materialCO2Installation" step="0.001" value="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="materialCO2EndOfLife" class="form-label">End of Life (kg CO₂/kg)</label>
+                                        <input type="number" class="form-control" id="materialCO2EndOfLife" step="0.001" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Additional Technical Fields -->
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="materialFireResistance" class="form-label">Fire Resistance (min/mm)</label>
+                                        <input type="number" class="form-control" id="materialFireResistance" step="0.1" value="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="materialHatchPattern" class="form-label">Hatch Pattern</label>
+                                        <select class="form-select" id="materialHatchPattern">
+                                            <option value="ANSI31">ANSI31 (Concrete)</option>
+                                            <option value="INSUL">INSUL (Insulation)</option>
+                                            <option value="STEEL">STEEL (Steel)</option>
+                                            <option value="PLAST">PLAST (Plaster)</option>
+                                            <option value="SOLID">SOLID (Solid)</option>
+                                            <option value="NET">NET (Membrane)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="materialCO2Factor" class="form-label">Total CO₂ Factor</label>
+                                        <input type="number" class="form-control" id="materialCO2Factor" step="0.001" value="0" readonly>
+                                        <small class="form-text text-muted">Calculated automatically</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button id="materialSaveBtn" type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>Create Material
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='material_constructor.js') }}?v=2"></script>
+</body>
+</html>
